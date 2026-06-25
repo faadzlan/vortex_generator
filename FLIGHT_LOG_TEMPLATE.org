@@ -1,0 +1,342 @@
+#+title: Doom Emacs Configuration - Flight Log
+#+subtitle: Maximizing efficiency on Linux
+
+* Project Overview
+
+This log tracks the configuration and optimization of Doom Emacs for maximum productivity on a Linux environment, focusing on development workflows, writing, and system integration.
+
+* AAR-Plus Framework
+
+** 1. Intent (What was supposed to happen)
+
+*** Project Objectives
+- Install and configure Doom Emacs as the primary development environment
+- Optimize startup time and runtime performance
+- Configure essential modules for coding (LSP, git, project management)
+- Set up writing and note-taking workflows (org-mode, markdown)
+- Integrate with Linux desktop environment
+- Maintain reproducible configuration via version control
+
+*** Success Criteria
+| Criterion            | Target                                       | Status     |
+|----------------------+----------------------------------------------+------------|
+| Doom Emacs installed | =doom install= completes                     | ⬜ Pending |
+| Startup time         | < 2 seconds                                  | ⬜ Pending |
+| Core modules enabled | Completion, LSP, git, org                    | ⬜ Pending |
+| Custom config        | ~doom.d/config.el~, ~init.el~, ~packages.el~ | ⬜ Pending |
+| Linux integration    | System clipboard, fonts, notifications       | ⬜ Pending |
+| Dotfiles tracked     | Git repository initialized                   | ⬜ Pending |
+
+** 2. Reality (What actually happened)
+
+*** Configuration Summary
+- ⬜ Doom Emacs installation
+- ⬜ Core modules selected in ~init.el~
+- ⬜ Custom packages defined in ~packages.el~
+- ⬜ Personal configuration in ~config.el~
+- ⬜ Theme and font configuration
+- ⬜ Key binding customizations
+- ⬜ Org-mode workflow setup
+- ⬜ LSP servers configured
+
+*** Module Status
+| Module              | Purpose          | Status            |
+|---------------------+------------------+-------------------|
+| :completion company | Auto-completion  | ⬜ Not configured |
+| :completion vertico | Fuzzy search     | ⬜ Not configured |
+| :ui doom            | Doom theme       | ⬜ Not configured |
+| :ui doom-dashboard  | Start page       | ⬜ Not configured |
+| :editor evil        | Vim keybindings  | ⬜ Not configured |
+| :editor format      | Code formatting  | ⬜ Not configured |
+| :emacs dired        | File manager     | ⬜ Not configured |
+| :emacs org          | Org-mode         | ⬜ Not configured |
+| :tools magit        | Git integration  | ⬜ Not configured |
+| :tools lsp          | Language servers | ⬜ Not configured |
+| :checkers syntax    | Flycheck/flymake | ⬜ Not configured |
+| :lang python        | Python support   | ⬜ Not configured |
+| :lang rust          | Rust support     | ⬜ Not configured |
+| :lang web           | Web development  | ⬜ Not configured |
+| :lang org           | Org enhancements | ⬜ Not configured |
+
+** 3. Gap Analysis (Why differences occurred)
+
+*** Identified Gaps & Resolutions
+| Gap | Cause | Resolution |
+|-----|-------|------------|
+| - | - | - |
+
+*** Technical Challenges
+1. *Challenge*: -
+   - *Solution*: -
+
+** 4. Lessons Learned
+
+*** What Worked Well
+1. -
+
+*** What Could Be Improved
+1. -
+
+*** For Future Configurations
+1. Always backup =~/.doom.d/~ before major changes
+2. Test changes incrementally: ~doom sync~, ~doom doctor~
+3. Keep customizations modular (use separate files in ~config.d/~)
+4. Document custom key bindings in this log
+
+** 5. Plus (Additional Insights)
+
+*** Performance Metrics
+| Aspect | Target | Current | Notes |
+|--------|--------|---------|-------|
+| Startup time | < 2s | - | ~doom tangle~ then ~emacs --debug-init~ |
+| Memory usage | < 200MB | - | Check with ~M-x memory-report~ |
+| Package count | Minimal | - | ~M-x list-packages~ |
+
+*** Useful Commands
+| Command | Purpose |
+|---------|---------|
+| ~doom install~ | First-time installation |
+| ~doom sync~ | Sync config after changes |
+| ~doom doctor~ | Diagnose issues |
+| ~doom upgrade~ | Update Doom and packages |
+| ~doom purge~ | Clean orphaned packages |
+| ~M-x doom/reload~ | Reload config without restart |
+
+*** Recommended Resources
+1. Doom Emacs docs: https://docs.doomemacs.org/
+2. Doom Discourse: https://discourse.doomemacs.org/
+3. Emacs Wiki: https://www.emacswiki.org/
+4. =SPC h d h= (help + doom docs) after install
+
+* Configuration Log
+
+** [2026-03-19] Configuration Beautification & Organization
+
+*** Code Quality Improvements
+Comprehensive cleanup and standardization of Doom Emacs configuration files:
+
+**** Config.el Restructuring
+- Reorganized with clear section headers (;;;)
+- Consistent 2-space indentation throughout
+- Grouped related settings logically:
+  - User Identity
+  - Font Configuration
+  - Theme & Appearance
+  - Org Mode Configuration (with emphasis markers hidden)
+  - Dashboard Configuration
+  - Vterm Configuration
+  - LaTeX Configuration
+  - Custom Functions placeholder
+  - Help & Documentation
+- Added comprehensive comments explaining each section
+- Fixed org-superstar bullet configuration indentation
+
+**** Init.el Indentation Fix
+- Standardized all module comment alignments
+- Fixed inconsistent spacing on active modules
+- Aligned all descriptions to consistent column positions
+
+*** Result
+Configuration files are now maintainable, well-documented, and follow consistent formatting standards.
+
+*** Critical Lesson: .elc Files and Config Changes
+Discovered that byte-compiled `.elc` files can prevent config changes from taking effect:
+
+**** Problem
+- Edits to `config.el` weren't showing up after `doom sync`
+- Old configuration persisted despite file changes
+- Emacs was loading from stale `.elc` files
+
+**** Solution
+Delete stale `.elc` files and let Emacs recompile from fresh source:
+#+begin_src bash
+rm ~/.doom.d/*.elc
+#+end_src
+
+Or restart Emacs without `doom sync` for pure `.el` loading.
+
+**** When to Use
+- Config changes don't seem to take effect
+- Old variable values persist after editing
+- Functions defined in config are "void"
+
+** [2026-03-19] Dashboard Logo Resizing & Doom Sync Fix
+
+*** Issues Encountered
+1. Emacs wouldn't start due to =(doom-nosync-error)= - needed =doom sync=
+2. =doom sync= failed on =git-commit= package (recipe repos outdated)
+3. Dashboard logo was too large (1024x1024 pixels)
+
+*** Solutions Applied
+
+**** Git-commit Package Issue
+- Updated Doom Emacs via =doom upgrade=
+- Cleared stale straight.el cache and rebuilt
+- See [2026-03-16] entry for detailed resolution
+
+**** Dashboard Logo Resizing
+- Discovered Doom does NOT resize images automatically
+- Used ImageMagick to create smaller version:
+  #+begin_src bash
+  convert ~/.doom.d/doom_devil.png -resize 200x ~/.doom.d/doom_devil_dashboard.png
+  #+end_src
+- Updated =config.el= to use correct variable =fancy-splash-image=:
+  #+begin_src elisp
+  (setq fancy-splash-image (expand-file-name "doom_devil_dashboard.png" doom-private-dir))
+  (setq +doom-dashboard-banner-padding '(4 . 4))
+  #+end_src
+
+*** Key Lessons
+- =+doom-dashboard-banner-file= is for built-in banners, NOT custom images
+- Use =fancy-splash-image= for custom dashboard images
+- Always resize images OUTSIDE of Emacs - Doom doesn't auto-resize
+- Keep original files intact; create separate resized versions
+
+** [2026-03-16] vterm Installation & Dashboard Setup
+
+*** vterm Build Dependencies
+Installed cmake, libtool-bin, libvterm-dev via apt.
+
+*** Prerequisites Check
+| Component | Required | Status |
+|-----------|----------|--------|
+| Emacs 27.1+ | Yes | Check: ~emacs --version~ |
+| Git | Yes | Check: ~git --version~ |
+| ripgrep | Recommended | Check: ~rg --version~ |
+| fd | Recommended | Check: ~fd --version~ |
+| Nerd Font | Recommended | Check: font-manager |
+
+*** vterm Configuration
+1. Enabled vterm in =init.el= (uncommented the module)
+2. Added vterm configuration to =config.el=:
+   - Set shell to /bin/bash
+   - Max scrollback: 10000 lines
+   - Mouse support enabled
+   - Key bindings: SPC o t (open), SPC o T (popup), SPC o v (workspace)
+3. Working perfectly as of [2026-03-19]
+
+*** Vterm Expert Guide Created
+Documented expert workflows in =documentation/my_doom_emacs_personalisation.org=:
+- Copy mode and text extraction
+- Directory sync with Emacs
+- Multiple vterm sessions with workspaces
+- Custom functions for build/test workflows
+- Integration with magit and project workflows
+
+*** Dashboard Logo Setup
+1. Copied =doom_devil.png= to =~/.doom.d/= for version control
+2. Added to =config.el= (CORRECTED - see [2026-03-19] entry):
+   #+begin_src elisp
+   ;; WRONG: (setq +doom-dashboard-banner-file ...)
+   ;; CORRECT: Use fancy-splash-image for custom images
+   (setq fancy-splash-image (expand-file-name "doom_devil_dashboard.png" doom-private-dir))
+   (setq +doom-dashboard-banner-padding '(4 . 4))
+   #+end_src
+
+*** NOTE: Image Resizing Required
+Doom does NOT auto-resize dashboard images. Use ImageMagick:
+#+begin_src bash
+convert doom_devil.png -resize 200x doom_devil_dashboard.png
+#+end_src
+
+*** Doom PATH Setup
+Added =~/.emacs.d/bin= to PATH in =~/.zshrc=:
+#+begin_src bash
+export PATH="$HOME/.emacs.d/bin:$PATH"
+#+end_src
+
+*** Pending Issue - RESOLVED [2026-03-19]
+=doom sync= failing on =git-commit= package (dependency of magit). Recipe repositories need updating.
+
+**Resolution:**
+1. Ran =doom upgrade= to update Doom Emacs to latest version
+2. When =git-commit= package still not found, deleted stale recipe cache:
+   #+begin_src bash
+   rm -rf ~/.emacs.d/.local/straight/build-29.1-cache.el
+   rm -rf ~/.emacs.d/.local/straight/repos/*
+   rm -rf ~/.emacs.d/.local/straight/build-29.1/*
+   #+end_src
+3. Ran =doom sync= to rebuild everything from fresh recipes
+
+**Root Cause:** Recipe repositories (MELPA, etc.) were outdated. The =git-commit= package was renamed/moved.
+
+*** Installation Steps
+1. Clone Doom Emacs:
+   #+begin_src bash
+   git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.emacs.d
+   ~/.emacs.d/bin/doom install
+   #+end_src
+
+2. Backup and link config:
+   #+begin_src bash
+   # Backup existing
+   mv ~/.doom.d ~/.doom.d.backup.$(date +%Y%m%d) 2>/dev/null || true
+   # Link from this repo
+   ln -s ~/Projects/emacs_config/doom.d ~/.doom.d
+   #+end_src
+
+3. Sync configuration:
+   #+begin_src bash
+   doom sync
+   #+end_src
+
+* Configuration Reference
+
+** Config Locations
+| Component | Path |
+|-----------|------|
+| Doom installation | =~/.emacs.d/~ |
+| User configuration | =~/.doom.d/~ (symlink to this repo) |
+| Init file | ~doom.d/init.el~ |
+| Packages file | ~doom.d/packages.el~ |
+| Config file | ~doom.d/config.el~ |
+| Custom modules | ~doom.d/modules/~ |
+
+** Directory Structure
+#+begin_src
+~/Projects/emacs_config/
+├── doom.d/
+│   ├── init.el          # Enabled modules
+│   ├── packages.el      # Extra packages
+│   ├── config.el        # Personal config
+│   └── modules/         # Custom modules (optional)
+├── FLIGHT_LOG.org       # This file
+└── AGENTS.md            # Project guidelines
+#+end_src
+
+** Key Bindings Reference (Doom Defaults)
+| Key | Action |
+|-----|--------|
+| ~SPC SPC~ | Find file in project |
+| ~SPC :~ | M-x (commands) |
+| ~SPC b b~ | Switch buffer |
+| ~SPC b k~ | Kill buffer |
+| ~SPC f r~ | Recent files |
+| ~SPC p p~ | Switch project |
+| ~SPC g g~ | Magit status |
+| ~SPC o t~ | Open terminal |
+| ~SPC h r r~ | Reload config |
+| ~SPC q r~ | Restart Emacs |
+
+* Tasks
+
+** DONE Install Doom Emacs prerequisites
+** DONE Clone and install Doom Emacs
+** DONE Create initial ~init.el~ with module selection
+** TODO Configure ~packages.el~ for custom packages
+** TODO Set up ~config.el~ with personal preferences
+** DONE Fix doom sync (git-commit package issue)
+** TODO Configure theme and fonts
+** TODO Set up org-mode workflow
+** TODO Configure LSP for primary languages
+** TODO Set up magit and version control workflow
+** TODO Configure Linux desktop integration
+** TODO Optimize startup performance
+** TODO Initialize git repository for dotfiles
+
+* Notes
+
+- Doom Emacs repo: https://github.com/doomemacs/doomemacs
+- Installation guide: https://github.com/doomemacs/doomemacs/blob/master/docs/getting_started.org
+- Modules index: https://github.com/doomemacs/doomemacs/blob/master/docs/modules.org
+- AAR-Plus Framework: Intent → Reality → Gap → Lessons → Plus

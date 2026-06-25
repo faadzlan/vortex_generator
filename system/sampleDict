@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  1.5                                   |
+|   \\  /    A nd           | Web:      http://www.OpenFOAM.org               |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      sampleDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+type sets;
+ordered true;
+libs ("libsampling.so");
+
+setFormat csv;
+
+interpolationScheme cellPoint;
+
+//fields to sample
+fields 
+(
+ UMean_w1
+);
+
+sets
+(
+	s1
+	{
+	type	lineUniform;
+	axis	x;
+	start	(-10 0 1.5);
+	end		(0 0 1.5);
+	nPoints 10;
+	}
+	r1
+	{
+	type	lineUniform;
+	axis	y;
+	start	(-10 10 1.5);
+	end		(-10 -10 1.5);
+	nPoints 10;
+	}
+	r2
+	{
+	type	lineUniform;
+	axis	y;
+	start	(-5 10 1.5);
+	end		(-5 -10 1.5);
+	nPoints 10;
+	}
+	r3
+	{
+	type	lineUniform;
+	axis	y;
+	start	(-2.5 10 1.5);
+	end		(-2.5 -10 1.5);
+	nPoints 10;
+	}
+	
+);
+
+
+
+
+
+// ************************************************************************* //

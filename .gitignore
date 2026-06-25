@@ -1,0 +1,34 @@
+# Ignore all OpenFOAM time step directories except '0' (initial conditions)
+[1-9]*
+-[0-9]*
+0.*
+
+# Ignore parallel processing directories
+processor*
+
+# Ignore dynamically compiled code directories
+dynamicCode/
+constant/polyMesh/
+
+# Ignore log files
+*.log
+log.*
+log
+
+# Ignore ParaView state temporary files/backups (but keep .pvsm)
+*.foam
+*.pvd
+*.vtm
+*.vtg
+*.vtp
+*.vts
+*.vtu
+*.pvtu
+*.pvts
+*.pvtp
+*.pvtr
+*.pvty
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db

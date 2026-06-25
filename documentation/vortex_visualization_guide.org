@@ -1,0 +1,129 @@
+#+title: Guide to Visualizing Vortex Cores and Streamlines in ParaView
+#+subtitle: An Introductory Tutorial for Fluid Dynamics Visualization (First-Year Undergraduate Level)
+#+author: Antigravity Coding Assistant
+
+* 1. Introduction
+
+When fluid flows over a lifting surface (like a delta wing) or past a vertical fin (a vortex generator), it often rolls up into a rotating column of fluid called a *vortex*. Visualizing these vortices is essential in aerospace and mechanical engineering to understand lift, drag, and flow mixing.
+
+This guide will show you how to create a high-quality, professional visualization in **ParaView** that consists of:
+1. A solid **central vortex filament** (the rotation core axis).
+2. Several **spiral wrapper streamlines** winding around the filament to show the flow rotation direction and velocity.
+3. A **semi-transparent geometry boundary** of the vortex generator itself, allowing you to see the structures forming behind/around it.
+
+* 2. Prerequisites & Preparation
+
+Before opening ParaView, you need to prepare your simulation folder:
+1. Make sure your OpenFOAM simulation case folder containing the time-step directories is fully copied into your workspace.
+2. In the case folder, create an empty file named =case.foam=. This dummy file tells ParaView to read the directory as an OpenFOAM case.
+   - On Linux, you can do this by running in your terminal:
+     #+begin_src bash
+     touch case.foam
+     #+end_src
+
+* 3. Loading the Simulation Data
+
+1. Launch ParaView.
+2. Go to *File -> Open* and navigate to your case directory. Select =case.foam= and click *OK*.
+3. In the **Properties Panel** (usually on the left side):
+   - Under *Mesh Regions*, make sure the internal mesh and patches (boundary surfaces, wing, or fins) are selected.
+   - Under *Cell Arrays*, make sure velocity =U= and pressure =p= are checked.
+   - Scroll down and click **Apply** (green button).
+4. You should now see the outline or surface of your simulation mesh.
+   - Change the color dropdown at the top from solid color to =p= (pressure) or =U= (velocity) to inspect the flow field.
+
+* 4. Computing the Vortex Criteria
+
+Vortices cannot be seen directly from velocity alone; we need to calculate quantities that indicate rotation. We will calculate the *velocity gradient tensor*, which gives us *Vorticity* (local spin rate) and *Q-criterion* (a measure of where rotation dominates over shear deformation).
+
+1. Select =case.foam= in the Pipeline Browser.
+2. Go to the menu: *Filters -> Alphabetical -> Gradient Of Unstructured Dataset*.
+3. In the Properties Panel:
+   - Set *Scalar Array* to =U= (your velocity field).
+   - Check the boxes for **Compute Vorticity** and **Compute Q Criterion**.
+   - Click **Apply**.
+4. You now have new calculated fields: =Vorticity= and =Q-criterion=, which are crucial for the next steps.
+
+* 5. Extracting the Central Vortex Filament
+
+We want to trace the very center of the vortex. There are three main ways to do this in ParaView. Choose the one that works best for your case geometry:
+
+** Option A: The Vortex Cores Filter (Recommended)
+This uses mathematics to find the exact centers of rotation.
+1. Select the =GradientOfUnstructuredDataset1= filter in your Pipeline Browser.
+2. Go to *Filters -> Fluid Dynamics -> Vortex Cores*.
+3. In the Properties panel:
+   - Set *Velocity Array* to =U=.
+   - Set *Vorticity Array* to =Vorticity=.
+   - Click **Apply**.
+4. This extracts a set of lines representing the centers of the vortices.
+
+** Option B: Isovalue Contours (Using Q-Criterion)
+This creates a 3D tube where the Q-criterion is above a certain threshold, signifying strong rotation.
+1. Select the =GradientOfUnstructuredDataset1= filter in your Pipeline Browser.
+2. Click the **Contour** icon in the toolbar (or *Filters -> Common -> Contour*).
+3. In the Properties Panel:
+   - Set *Contour By* to =Q-criterion=.
+   - Under *Isosurfaces*, click the delete button to clear default values, then click **Add** to add a new value.
+   - Enter a high positive value (e.g., =500= or =1000= depending on your flow speed) to isolate the core tube.
+   - Click **Apply**.
+
+** Option C: Targeted Single Streamline
+If the vortex starts from a specific sharp tip (e.g., delta wing tip or fin tip):
+1. Select =case.foam= in the Pipeline Browser.
+2. Click the **Stream Tracer** icon in the toolbar.
+3. Set the *Seed Type* to **Point Cloud** and set the number of points to =1=.
+4. Move the center point coordinates to the exact tip of the vortex generator.
+5. Click **Apply**. This single streamline will follow the core line.
+
+** Adding 3D Thickness (Tube Filter)
+To make the filament look like a distinct solid thread:
+1. Select your vortex core line filter (from Option A, B, or C).
+2. Go to *Filters -> Alphabetical -> Tube*.
+3. In the Properties Panel:
+   - Set the *Radius* to a moderate size (e.g., =0.005= to =0.02= depending on your case dimensions).
+   - Click **Apply**.
+4. In the Coloring section, change the coloring to a solid bright color (like bright red, orange, or deep black) so it stands out clearly.
+
+* 6. Generating the Spiral Wrapper Streamlines
+
+Now we want to draw streamlines that swirl around the central filament to show the helix/rotation.
+
+1. Select =case.foam= in the Pipeline Browser.
+2. Click the **Stream Tracer** icon in the toolbar.
+3. In the Properties panel:
+   - Set *Vectors* to =U=.
+   - Set *Seed Type* to **High Resolution Line Source**.
+   - Position the line seed source *transverse* (across) the vortex wake, slightly offset from the vortex core center. Make sure it cuts through the rotating flow region.
+   - Set the number of resolution points to =10= to =20=.
+   - Click **Apply**.
+4. Apply the **Tube** filter to these streamlines:
+   - Set the *Radius* to a very small size (e.g., =0.001= or =0.002=) so they look like fine threads.
+   - Click **Apply**.
+5. Color these wrapper streamlines by velocity magnitude =U= (using a rainbow or Viridis colormap). This highlights flow speed variations along the spiral path.
+
+* 7. Styling the Model Geometry
+
+To make the overall visualization look premium, we must make the solid boundary (the delta wing or fins) visible but semi-transparent.
+
+1. Select =case.foam= in your Pipeline Browser.
+2. Click the **Eye icon** next to it to make it visible.
+3. In the Properties Panel (under Representation / Styling):
+   - Set the coloring to a solid, neutral color (e.g., light gray or soft green).
+   - Change the **Opacity** slider to around =0.3= or =0.4=.
+4. This allows the internal vortex filaments and colored spiral streamlines to be clearly visible through the boundary of the solid wing/fin geometry.
+
+* 8. Saving and Exporting Your Work
+
+** Save the ParaView State (.pvsm)
+Saving your work as a "State File" saves the visualization pipeline so you don't have to rebuild it.
+1. Go to *File -> Save State...*
+2. Save it as =vortex_generator_visualization.pvsm=.
+3. Under the File Name Options, select **Use Relative Paths** (crucial for sharing the folder with others or loading it on different machines).
+
+** Exporting Screenshots
+1. Go to *File -> Save Screenshot...*
+2. Set the resolution to =1920 x 1080= (1080p Full HD).
+3. Click *Save*. In the next dialog box:
+   - Check the box for **Transparent Background** (this removes the dark gray window background and is ideal for insertion into reports or presentations).
+   - Choose =PNG= format and save under a =visualizations/= or =images/= folder.

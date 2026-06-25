@@ -1,0 +1,181 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.1                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+solvers
+{
+    p
+    {
+		solver	PCG;
+		preconditioner	DIC;
+		smoother	GaussSeidel;
+		relTol	0.01;
+		cacheAgglomeration	false;
+		nFinestSweeps	2;
+		nPreSweeps	0;
+		maxIter	100;
+		nPostSweeps	2;
+		agglomerator	faceAreaPair;
+		nCellsInCoarsestLevel	10;
+		tolerance	1.0E-2;
+		mergeLevels	1;
+
+    }
+
+  /*  pFinal
+    {
+        solver          PCG;
+		preconditioner	DIC;
+        smoother	GaussSeidel;
+        tolerance       1e-08;
+        relTol          1e-02;
+    }
+	*/
+ pFinal
+    {
+
+        $p;
+        tolerance       1e-8;
+        relTol          1e-2;
+    }
+ /*   U
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-09;
+        relTol          1e-02;
+    }
+*/
+/*    UFinal
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0;
+    }
+*/
+ "(U|UFinal)"
+    {
+        //$p;
+        solver          PBiCG;
+        preconditioner			DILU;//GAMG;
+        tolerance       1e-9;
+        relTol          1e-2;
+
+        smoother        GaussSeidel;
+        nPreSweeps      0;
+        nPostSweeps     2;
+
+        cacheAgglomeration false;
+
+        nCellsInCoarsestLevel 50;//10;
+        agglomerator    faceAreaPair;
+        mergeLevels     1;
+    }
+ /*   nuTilda
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0.1;
+    }
+*/
+nuTilda
+    {
+        solver          smoothSolver;
+        smoother        GaussSeidel;
+        nSweeps         2;
+        tolerance       0.1;//1e-08;
+        relTol          0.1;
+    }
+    nuTildaFinal
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       0.1;
+        relTol          0.1;
+    }
+
+    omega
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0.1;
+    }
+
+    omegaFinal
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0;
+    }
+"(k|B)"
+    {
+        solver          smoothSolver;
+        smoother        GaussSeidel;
+        tolerance       1e-07;
+        relTol          0;
+    }
+ /*   k
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0.1;
+    }
+
+    kFinal
+    {
+        solver          PBiCG;
+        preconditioner  DILU;
+        tolerance       1e-05;
+        relTol          0;
+    }
+	*/
+}
+
+PIMPLE
+{
+    nNonOrthogonalCorrectors 0;
+    nCorrectors          1;
+    nOuterCorrectors    2;
+ 
+    outerCorrectorResidualControl
+    {
+        "(U|p)" 
+         {
+              tolerance       1.E-4; 
+              relTol          0.; 
+         } 
+    }
+}
+ 
+relaxationFactors
+{
+    fields
+    {
+        p               0.3;
+    }
+    equations
+    {
+        U               0.7;
+        nuTilda         0.7;
+        omega           0.7;
+        k               0.7;
+    }
+}
+
+// ************************************************************************* //

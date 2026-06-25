@@ -1,0 +1,264 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.1                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     pimpleFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         3000;
+
+deltaT          0.005;
+
+writeControl    timeStep;
+
+writeInterval   10;
+
+purgeWrite      10;
+
+writeFormat     binary;
+
+writePrecision  6;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+//adjustTimeStep  yes;
+//maxCo           0.99;
+
+functions
+{
+	forceAirfoil
+	{
+		type	forceCoeffs;
+		U	U;
+		Aref	30;
+		dragDir	(1 0 0);
+		lRef	10;
+		liftDir	(0 1 0);
+		magUInf	1.0;
+		pitchAxis	(0 0 1);
+		CofR	(0 0 0);
+		enabled	true;
+		log	true;
+		patches	(airfoil);
+		rhoInf	1.0;
+		libs	("libforces.so");
+		p	p;
+		rho	rhoInf;
+	}
+	forceRod
+	{
+		type	forceCoeffs;
+		U	U;
+		Aref	3;
+		dragDir	(1 0 0);
+		lRef	1;
+		liftDir	(0 1 0);
+		magUInf	1.0;
+		pitchAxis	(0 0 1);
+		CofR	(0 0 0);
+		enabled	true;
+		log	true;
+		patches	(rod);
+		rhoInf	1.0;
+		libs	("libforces.so");
+		p	p;
+		rho	rhoInf;
+	}
+	
+fieldAverage1
+{
+    type                fieldAverage;
+    libs                ("libfieldFunctionObjects.so");
+
+    writeControl        writeTime;
+
+    restartOnRestart    false;
+    restartOnOutput     false;
+    periodicRestart     false;
+    restartPeriod       0.002;
+
+    base                time;
+    window              10.0;
+    windowName          w1;
+
+    mean                yes;
+    prime2Mean          yes;
+
+    fields              (U p);
+}
+
+//yplus
+   //{
+       //type yPlus;
+       //libs        ("libfieldFunctionObjects.so");
+       //enabled true;
+       //log true;
+       //writeControl adjustableRunTime;
+       //writeInterval 20;
+   //}
+
+//fieldAverage1
+    //{
+        //type fieldAverage;
+        //libs    ("libfieldFunctionObjects.so");
+        //enabled true;
+        
+        //fields
+        //(
+            //U
+            //{
+                    //mean    on;
+                    //prime2Mean  on;
+                    //base    time;
+             //}
+
+            //p
+            //{
+                    //mean    on;
+                    //prime2Mean  on;
+                    //base    time;
+             //}
+         //);
+    //}
+
+probeP
+{
+type probes; // Type of functionObject
+
+// Where to load it from (if not already in solver)
+
+functionObjectLibs ("libsampling.so");
+
+probeLocations // Locations to be probed. runTime modifiable!
+(
+(0.47 0.6 1.6) //LE Peak
+);
+
+fields
+(
+p
+U
+ );
+
+}
+
+probeM
+{
+
+type probes; // Type of functionObject
+
+// Where to load it from (if not already in solver)
+
+functionObjectLibs ("libsampling.so");
+
+probeLocations // Locations to be probed. runTime modifiable!
+
+(
+(0.47 -0.6 1.6) //LE bottom
+);
+fields
+(
+p
+U
+ );
+
+}
+
+probeR
+{
+
+type probes; // Type of functionObject
+
+// Where to load it from (if not already in solver)
+
+functionObjectLibs ("libsampling.so");
+
+probeLocations // Locations to be probed. runTime modifiable!
+
+(
+(3.2 0.8 1.6) // peak boundary seperation
+);
+fields
+(
+p
+U
+ );
+
+}
+
+
+probeA
+{
+
+type probes; // Type of functionObject
+
+// Where to load it from (if not already in solver)
+
+functionObjectLibs ("libsampling.so");
+
+probeLocations // Locations to be probed. runTime modifiable!
+
+(
+(11.38 0 1.6) // wake point A
+);
+fields
+(
+p
+U
+ );
+
+}
+
+probeB
+{
+
+type probes; // Type of functionObject
+
+// Where to load it from (if not already in solver)
+
+functionObjectLibs ("libsampling.so");
+
+probeLocations // Locations to be probed. runTime modifiable!
+
+(
+(9 0.8 1.6) // trailing edge
+);
+
+// Fields to be probed. runTime modifiable!
+
+fields
+(
+p
+U
+ );
+
+}
+
+
+}
+
+
+// ************************************************************************* //

@@ -1,0 +1,148 @@
+#+title: Vortex Generator Simulation - Flight Log
+#+subtitle: Vortex Line Visualization using ParaView
+
+* Project Overview
+
+This log tracks the visualization of vortex lines and structures from an OpenFOAM simulation of a vortex generator. The workflow involves importing the final timestep of the OpenFOAM simulation into ParaView, calculating vortex core criteria (e.g., Q-criterion, Lambda-2, helicity, vorticity), extracting vortex core lines, and generating high-quality renders.
+
+* AAR-Plus Framework
+
+** 1. Intent (What was supposed to happen)
+
+*** Project Objectives
+- Import the final timestep of the OpenFOAM vortex generator simulation case
+- Compute vorticity, Q-criterion, and other vortex identification fields in ParaView or OpenFOAM
+- Extract a clear central vortex filament (core line) and wrapper streamlines that spiral around it (showing rotation direction)
+- Set up a clean color palette and render layout for visualization
+- Export high-resolution screenshots/animations of the vortex lines
+- Maintain documentation of the visualization pipeline in this log
+
+*** Success Criteria
+| Criterion            | Target                                                         | Status     |
+|----------------------+----------------------------------------------------------------+------------|
+| Case copied          | OpenFOAM case copied to project directory                      | ✅ Done    |
+| Case loaded in PV    | Successfully load case in ParaView (.foam)                     | ⬜ Pending |
+| Vortex calculations  | Compute Q-criterion or Lambda-2 fields                         | ⬜ Pending |
+| Core extraction      | Extract central vortex core filament                           | ⬜ Pending |
+| Spiral wrapper lines | Trace wrapper streamlines spiraling around the core filament   | ⬜ Pending |
+| Visual rendering     | Render with suitable colormaps, line styling, and opacity      | ⬜ Pending |
+| High-res export      | Export final screenshots of vortex structures                  | ⬜ Pending |
+
+** 2. Reality (What actually happened)
+
+*** Visualization Summary
+- ✅ Copy OpenFOAM case with final timestep
+- ⬜ Load simulation in ParaView
+- ⬜ Calculate velocity gradient tensor fields (vorticity, Q-criterion)
+- ⬜ Generate central vortex filament (core line or contour tube)
+- ⬜ Generate wrapper streamlines spiraling around the filament
+- ⬜ Adjust color scale, backgrounds, and transparency of geometries
+- ⬜ Save state file (.pvsm) for reproducibility
+- ⬜ Export final high-quality visualization assets
+
+*** Pipeline & Software Status
+| Stage               | Tool/Method            | Status            |
+|---------------------+------------------------+-------------------|
+| Simulation Import   | Builtin Reader         | ⬜ Not configured |
+| Field Computation   | Gradient/Calc Filters  | ⬜ Not configured |
+| Core Extraction      | Contour / Vortex Cores | ⬜ Not configured |
+| Wrapper Streamlines | Stream Tracer          | ⬜ Not configured |
+| Color & Lighting    | ParaView Render        | ⬜ Not configured |
+| Project Save        | ParaView State         | ⬜ Not configured |
+| Image Export        | Screenshot / PNG       | ⬜ Not configured |
+
+** 3. Gap Analysis (Why differences occurred)
+
+*** Identified Gaps & Resolutions
+| Gap | Cause | Resolution |
+|-----+-------+------------|
+| -   | -     | -          |
+
+*** Technical Challenges
+1. *Challenge*: -
+   - *Solution*: -
+
+** 4. Lessons Learned
+
+*** What Worked Well
+1. -
+
+*** What Could Be Improved
+1. -
+
+*** For Future Visualizations
+1. Always apply ~Clean to Grid~ filter or similar if interpolation issues occur
+2. Save ParaView State Files (~.pvsm~) relative to the case directory to ensure portability
+3. Use a consistent color map (e.g., Viridis, Cool-to-Warm) across different cases for comparability
+
+** 5. Plus (Additional Insights)
+
+*** Visualization Metrics
+| Aspect | Target | Current | Notes |
+|--------+--------+---------+-------|
+| Final Timestep | - | - | E.g., t = 10s or steady state |
+| Grid Size | - | - | Number of cells/points |
+| Q-criterion Isovalue | - | - | Chosen threshold for vortex cores |
+| Render Time | < 5s / frame | - | Viewport response time |
+
+*** Useful ParaView Operations / Filters
+| Filter / Operation | Purpose |
+|--------------------+---------|
+| ~Gradient Of Unstructured Dataset~ | Computes vorticity and Q-criterion from velocity vector field ~U~ |
+| ~Contour~ | Generates isosurfaces of Q-criterion or Lambda-2 |
+| ~Stream Tracer~ | Traces streamlines using velocity field ~U~ starting from a seed source |
+| ~Tube~ | Converts lines into 3D tubes for better 3D visualization |
+| ~Save State (.pvsm)~ | Saves the entire visualization pipeline layout |
+
+*** Recommended Resources
+1. OpenFOAM ParaView Guide: https://www.openfoam.com/documentation/user-guide/v8-a-blend-of-openfoam-and-paraview
+2. ParaView Documentation: https://www.paraview.org/documentation/
+3. Vortex Identification Techniques: Literature on Q-criterion, Lambda-2 (e.g., Jeong & Hussain, 1995)
+
+* Visualization Log
+
+** [2026-06-25] Project Directory Initialized & Planning
+- Created project directory structure and initialized helper files (=.gitignore=, =AGENTS.md=)
+- Created flight log tracking template tailored for ParaView OpenFOAM visualization
+- Renamed reference images in =sources/= to follow descriptive snake_case naming convention (max 5 words)
+
+* Project Reference
+
+** Directory Structure
+#+begin_src
+/home/adzlan/Projects/openfoam/delta_wing/
+├── documentation/         # Tutorials and manuals for the project (undergraduate level)
+│   └── vortex_visualization_guide.org
+├── sources/               # Background literature and reference images
+├── FLIGHT_LOG.org         # This file (project tracking)
+└── AGENTS.md              # Project guidelines / instructions
+#+end_src
+
+** Essential OpenFOAM & ParaView Key Workflows
+- Create empty ~.foam~ file in the OpenFOAM case directory to read it in ParaView:
+  #+begin_src bash
+  touch case.foam
+  paraview case.foam &
+  #+end_src
+- In ParaView, read the velocity field ~U~, compute gradients using the ~Gradient Of Unstructured Dataset~ filter, and compute vorticity / Q-criterion.
+
+* Tasks
+
+** DONE Initialize project directory & FLIGHT_LOG.org
+** DONE Copy OpenFOAM case with final timestep into workspace
+** DONE Verify case files (check if latest time directory exists and contains velocity/pressure fields)
+** DONE Create ~case.foam~ file for ParaView reader
+** TODO Load case in ParaView and compute vorticity/Q-criterion fields
+** TODO Extract central vortex core filament (using Vortex Cores filter, targeted Streamline, or Contour)
+** TODO Trace wrapper streamlines spiraling around the vortex core filament
+** TODO Apply post-processing styling (colormaps, tubes, background color)
+** TODO Save ParaView state file (~.pvsm~)
+** TODO Export screenshots and save in a visualization directory
+** TODO Finalize report/documentation
+
+* Notes
+
+- Vortex identification criteria:
+  - Q-criterion: $Q = \frac{1}{2}(||\Omega||^2 - ||S||^2) > 0$
+  - Lambda-2 criterion: second eigenvalue of $S^2 + \Omega^2 < 0$
+- AAR-Plus Framework: Intent → Reality → Gap → Lessons → Plus
