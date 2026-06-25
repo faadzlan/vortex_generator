@@ -56,24 +56,25 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 *** Identified Gaps & Resolutions
 | Gap | Cause | Resolution |
 |-----+-------+------------|
-| -   | -     | -          |
+| Initial Git push failed | Large mesh files (`faces` > 150MB, `points` > 120MB) exceeded GitHub's 100MB limit | Added `constant/polyMesh/` to `.gitignore`, untracked cached files, and amended commit. |
 
 *** Technical Challenges
-1. *Challenge*: -
-   - *Solution*: -
+1. *Challenge*: GitHub 100MB file limit exceeded by OpenFOAM mesh data.
+   - *Solution*: Mesh data should not be tracked; configured `.gitignore` to exclude `constant/polyMesh/` and the 600MB `log` file.
 
 ** 4. Lessons Learned
 
 *** What Worked Well
-1. -
+1. Customizing `.gitignore` early to prevent pushing massive simulation step directories.
 
 *** What Could Be Improved
-1. -
+1. Explicitly ignoring large binary mesh files (`constant/polyMesh/`) and run logs (`log`) *before* making the initial commit.
 
 *** For Future Visualizations
-1. Always apply ~Clean to Grid~ filter or similar if interpolation issues occur
-2. Save ParaView State Files (~.pvsm~) relative to the case directory to ensure portability
-3. Use a consistent color map (e.g., Viridis, Cool-to-Warm) across different cases for comparability
+1. Always ignore mesh files (`constant/polyMesh/`) and solver logs (`log`) in `.gitignore` to stay within Git hosting limits.
+2. Always apply ~Clean to Grid~ filter or similar if interpolation issues occur
+3. Save ParaView State Files (~.pvsm~) relative to the case directory to ensure portability
+4. Use a consistent color map (e.g., Viridis, Cool-to-Warm) across different cases for comparability
 
 ** 5. Plus (Additional Insights)
 
@@ -105,12 +106,14 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 - Created project directory structure and initialized helper files (=.gitignore=, =AGENTS.md=)
 - Created flight log tracking template tailored for ParaView OpenFOAM visualization
 - Renamed reference images in =sources/= to follow descriptive snake_case naming convention (max 5 words)
+- Initialized local Git repository and set up remote push to GitHub
+- Encountered push rejection due to file size limits on large mesh files in =constant/polyMesh/=. Resolved by adding =constant/polyMesh/= to =.gitignore=, untracking cached mesh files, and successfully completing push to GitHub repository.
 
 * Project Reference
 
 ** Directory Structure
 #+begin_src
-/home/adzlan/Projects/openfoam/delta_wing/
+/home/adzlan/Projects/openfoam/vortex_generator/
 ├── documentation/         # Tutorials and manuals for the project (undergraduate level)
 │   └── vortex_visualization_guide.org
 ├── sources/               # Background literature and reference images
