@@ -127,3 +127,40 @@ Saving your work as a "State File" saves the visualization pipeline so you don't
 3. Click *Save*. In the next dialog box:
    - Check the box for **Transparent Background** (this removes the dark gray window background and is ideal for insertion into reports or presentations).
    - Choose =PNG= format and save under a =visualizations/= or =images/= folder.
+
+* 9. Step-by-Step Streamline Setup for this Case
+
+For this specific vortex generator simulation (which includes an airfoil and a rod), you can target the streamline visualization to capture the main vortex system trailing from the geometries.
+
+** Step 1: Establish the Case Orientation and Flow Direction
+- The main flow direction in this case is along the **X-axis** (from =X = 0= onwards).
+- The geometry center span/midplane is located around **=Z = 1.6=**.
+- The leading edge / vortex generation onset occurs near =X = 0.47=.
+
+** Step 2: Add the Stream Tracer
+1. Select =case.foam= (or the =GradientOfUnstructuredDataset1=) in the Pipeline Browser.
+2. Click the **Stream Tracer** icon in the toolbar.
+3. In the Properties Panel:
+   - Ensure the **Vectors** field is set to =U=.
+   - Set the **Integration Direction** to =FORWARD= (since we are tracing downstream from the generator).
+
+** Step 3: Configure the Seed Source
+Choose one of the following configurations depending on what you want to visualize:
+
+- *For a Single Core Filament*:
+  1. Change the **Seed Type** to =Point Cloud=.
+  2. Set **Number of Points** to =1=.
+  3. Set the **Center** coordinates to =(0.47, 0.6, 1.6)= (the leading edge peak where the vortex core initiates).
+  4. Click **Apply**.
+
+- *For the Spiral Wrapper Streamlines*:
+  1. Change the **Seed Type** to =High Resolution Line Source=.
+  2. Set **Point 1** to =(0.5, 0.8, 1.6)= and **Point 2** to =(0.5, 0.4, 1.6)= (positioning the line rake vertically across the shear layer/onset area).
+  3. Set **Resolution** to =15= or =20=.
+  4. Click **Apply**.
+
+** Step 4: Refine the Streamline Integration Parameters
+If the streamlines terminate too early or look jagged:
+1. In the Stream Tracer Properties Panel, scroll down to **Integration Parameters**.
+2. Increase the **Maximum Steps** from =2000= to =5000= or more to allow streamlines to trace all the way to the outlet.
+3. Adjust the **Initial Step Length** or **Maximum Step Length** to control the accuracy and resolution of the integration.

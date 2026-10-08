@@ -8,7 +8,10 @@ This repository is used to visualize vortex lines from an OpenFOAM simulation of
 2. **Path Portability**: When saving ParaView state files (`.pvsm`), ensure that file paths are saved relative to the directory or case file, so that the visualization pipeline can be loaded on other machines or in different paths.
 3. **Naming Conventions**:
    - Save screenshots of the visualization under `images/` or `visualizations/`.
-   - Use descriptive names for state files, e.g., `vortex_generator_q_criterion.pvsm`.
+   - The main ParaView state file for this case is saved in the workspace root as `vortex_generator_visualisation.pvsm`.
+4. **Documentation**:
+   - Maintain the case properties record in `documentation/simulation_properties.md`.
+   - Add step-by-step guides for custom visualization procedures in `documentation/vortex_visualization_guide.org`.
 
 ## ParaView Visualization Steps
 

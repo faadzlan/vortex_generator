@@ -21,35 +21,35 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 | Criterion            | Target                                                         | Status     |
 |----------------------+----------------------------------------------------------------+------------|
 | Case copied          | OpenFOAM case copied to project directory                      | ✅ Done    |
-| Case loaded in PV    | Successfully load case in ParaView (.foam)                     | ⬜ Pending |
-| Vortex calculations  | Compute Q-criterion or Lambda-2 fields                         | ⬜ Pending |
-| Core extraction      | Extract central vortex core filament                           | ⬜ Pending |
-| Spiral wrapper lines | Trace wrapper streamlines spiraling around the core filament   | ⬜ Pending |
-| Visual rendering     | Render with suitable colormaps, line styling, and opacity      | ⬜ Pending |
+| Case loaded in PV    | Successfully load case in ParaView (.foam)                     | ✅ Done    |
+| Vortex calculations  | Compute Q-criterion or Lambda-2 fields                         | ✅ Done    |
+| Core extraction      | Extract central vortex core filament                           | ✅ Done    |
+| Spiral wrapper lines | Trace wrapper streamlines spiraling around the core filament   | ✅ Done    |
+| Visual rendering     | Render with suitable colormaps, line styling, and opacity      | ✅ Done    |
 | High-res export      | Export final screenshots of vortex structures                  | ⬜ Pending |
 
 ** 2. Reality (What actually happened)
 
 *** Visualization Summary
 - ✅ Copy OpenFOAM case with final timestep
-- ⬜ Load simulation in ParaView
-- ⬜ Calculate velocity gradient tensor fields (vorticity, Q-criterion)
-- ⬜ Generate central vortex filament (core line or contour tube)
-- ⬜ Generate wrapper streamlines spiraling around the filament
-- ⬜ Adjust color scale, backgrounds, and transparency of geometries
-- ⬜ Save state file (.pvsm) for reproducibility
+- ✅ Load simulation in ParaView
+- ✅ Calculate velocity gradient tensor fields (vorticity, Q-criterion)
+- ✅ Generate central vortex filament (core line or contour tube)
+- ✅ Generate wrapper streamlines spiraling around the filament
+- ✅ Adjust color scale, backgrounds, and transparency of geometries
+- ✅ Save state file (.pvsm) for reproducibility
 - ⬜ Export final high-quality visualization assets
 
 *** Pipeline & Software Status
 | Stage               | Tool/Method            | Status            |
 |---------------------+------------------------+-------------------|
-| Simulation Import   | Builtin Reader         | ⬜ Not configured |
-| Field Computation   | Gradient/Calc Filters  | ⬜ Not configured |
-| Core Extraction      | Contour / Vortex Cores | ⬜ Not configured |
-| Wrapper Streamlines | Stream Tracer          | ⬜ Not configured |
-| Color & Lighting    | ParaView Render        | ⬜ Not configured |
-| Project Save        | ParaView State         | ⬜ Not configured |
-| Image Export        | Screenshot / PNG       | ⬜ Not configured |
+| Simulation Import   | Builtin Reader         | ✅ Configured     |
+| Field Computation   | Gradient/Calc Filters  | ✅ Configured     |
+| Core Extraction      | Contour / Vortex Cores | ✅ Configured     |
+| Wrapper Streamlines | Stream Tracer          | ✅ Configured     |
+| Color & Lighting    | ParaView Render        | ✅ Configured     |
+| Project Save        | ParaView State         | ✅ Configured     |
+| Image Export        | Screenshot / PNG       | ⬜ Pending        |
 
 ** 3. Gap Analysis (Why differences occurred)
 
@@ -81,9 +81,9 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 *** Visualization Metrics
 | Aspect | Target | Current | Notes |
 |--------+--------+---------+-------|
-| Final Timestep | - | - | E.g., t = 10s or steady state |
-| Grid Size | - | - | Number of cells/points |
-| Q-criterion Isovalue | - | - | Chosen threshold for vortex cores |
+| Final Timestep | - | t = 3000 | Reached end time of 3000s |
+| Grid Size | - | 948,954 cells / 5,525,529 points | Verified from constant/polyMesh files |
+| Q-criterion Isovalue | - | Q = 0.01 | Contour on =Q= field, read from saved state file |
 | Render Time | < 5s / frame | - | Viewport response time |
 
 *** Useful ParaView Operations / Filters
@@ -109,14 +109,24 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 - Initialized local Git repository and set up remote push to GitHub
 - Encountered push rejection due to file size limits on large mesh files in =constant/polyMesh/=. Resolved by adding =constant/polyMesh/= to =.gitignore=, untracking cached mesh files, and successfully completing push to GitHub repository.
 
+** [2026-07-02] Case Analysis & Visualization State Saved
+- Verified simulation metrics: case has **948,954 cells** and **5,525,529 points** (determined from =constant/polyMesh/owner= and =constant/polyMesh/points= headers).
+- Determined the case ran a **hybrid RANS-LES (DDES) simulation** — `SpalartAllmarasDDES` model, set under the =LES= keyword in =constant/momentumTransport= — with `pimpleFoam` solver application.
+- Documented these case findings in =documentation/simulation_properties.md=.
+- Appended specific coordinates and step-by-step instructions for placing stream tracers for this case to =documentation/vortex_visualization_guide.org=.
+- Configured the ParaView pipeline and saved the portable state file =vortex_generator_visualisation.pvsm=.
+
 * Project Reference
 
 ** Directory Structure
 #+begin_src
 /home/adzlan/Projects/openfoam/vortex_generator/
 ├── documentation/         # Tutorials and manuals for the project (undergraduate level)
-│   └── vortex_visualization_guide.org
+│   ├── vortex_visualization_guide.org
+│   └── simulation_properties.md
 ├── sources/               # Background literature and reference images
+├── case.foam              # ParaView reader stub (git-ignored)
+├── vortex_generator_visualisation.pvsm  # Main ParaView state file (relative case path)
 ├── FLIGHT_LOG.org         # This file (project tracking)
 └── AGENTS.md              # Project guidelines / instructions
 #+end_src
@@ -135,11 +145,11 @@ This log tracks the visualization of vortex lines and structures from an OpenFOA
 ** DONE Copy OpenFOAM case with final timestep into workspace
 ** DONE Verify case files (check if latest time directory exists and contains velocity/pressure fields)
 ** DONE Create ~case.foam~ file for ParaView reader
-** TODO Load case in ParaView and compute vorticity/Q-criterion fields
-** TODO Extract central vortex core filament (using Vortex Cores filter, targeted Streamline, or Contour)
-** TODO Trace wrapper streamlines spiraling around the vortex core filament
-** TODO Apply post-processing styling (colormaps, tubes, background color)
-** TODO Save ParaView state file (~.pvsm~)
+** DONE Load case in ParaView and compute vorticity/Q-criterion fields
+** DONE Extract central vortex core filament (using Vortex Cores filter, targeted Streamline, or Contour)
+** DONE Trace wrapper streamlines spiraling around the vortex core filament
+** DONE Apply post-processing styling (colormaps, tubes, background color)
+** DONE Save ParaView state file (~.pvsm~)
 ** TODO Export screenshots and save in a visualization directory
 ** TODO Finalize report/documentation
 
